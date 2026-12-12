@@ -108,3 +108,8 @@
 .submitBtn:active {
   transform: scale(0.98);
 }
+.submitBtn:disabled {
+  background-color: #9ca3af;
+  cursor: not-allowed;
+  transform: none;
+}

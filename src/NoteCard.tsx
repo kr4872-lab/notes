@@ -1,9 +1,9 @@
-import type { Note } from "./types";
-import styles from "./NoteCard.module.css";
+import type { Note } from "./types"
+import styles from "./NoteCard.module.css"
 
 interface NoteCardProps {
-  note: Note;
-  onDelete: (id: string) => void;
+  note: Note
+  onDelete: (id: string) => void
 }
 
 export function NoteCard({ note, onDelete }: NoteCardProps) {
@@ -28,14 +28,10 @@ export function NoteCard({ note, onDelete }: NoteCardProps) {
 
       <div className={styles.row}>
         <span>{note.createdAt.toLocaleDateString()}</span>
-        <button
-          type="button"
-          className={styles.deleteBtn}
-          onClick={() => onDelete(note.id)}
-        >
+        <button type="button" className={styles.deleteBtn} onClick={() => onDelete(note.id)}>
           Удалить
         </button>
       </div>
     </div>
-  );
+  )
 }

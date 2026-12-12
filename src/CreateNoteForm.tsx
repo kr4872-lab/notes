@@ -1,138 +1,109 @@
-import { useState, type FormEvent } from "react";
-import type { Note } from "./types";
-import styles from "./CreateNoteForm.module.css";
+import { useForm, type SubmitHandler } from "react-hook-form"
+import type { Note } from "./types"
+import styles from "./CreateNoteForm.module.css"
+
+interface CreateNoteFormValues {
+  title: string
+  content: string
+  tags: string
+  hidden: boolean
+}
 
 interface CreateNoteFormProps {
-  onSubmit: (note: Note) => void;
+  onSubmit: (note: Omit<Note, "id">) => void
 }
 
 export function CreateNoteForm({ onSubmit }: CreateNoteFormProps) {
-  const [title, setTitle] = useState("");
-  const [content, setContent] = useState("");
-  const [tags, setTags] = useState("");
-  const [hidden, setHidden] = useState(false);
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isValid },
+  } = useForm<CreateNoteFormValues>({
+    mode: "onChange",
+    defaultValues: {
+      title: "",
+      content: "",
+      tags: "",
+      hidden: false,
+    },
+  })
 
-  const [titleError, setTitleError] = useState("");
-  const [tagsError, setTagsError] = useState("");
-  const [contentError, setContentError] = useState("");
-
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-
-    const currentTitle = title.trim();
-    const currentContent = content.trim();
-    const currentTags = tags
+  const handleFormSubmit: SubmitHandler<CreateNoteFormValues> = (data) => {
+    const parsedTags = data.tags
       .split(",")
       .map((tag) => tag.trim())
-      .filter((tag) => tag !== "");
+      .filter((tag) => tag !== "")
 
-    let hasError = false;
-
-    if (!currentTitle) {
-      setTitleError("Заголовок обязателен");
-      hasError = true;
-    } else {
-      setTitleError("");
-    }
-
-    if (!currentContent) {
-      setContentError("Контент обязателен");
-      hasError = true;
-    } else {
-      setContentError("");
-    }
-
-    if (currentTags.length > 5) {
-      setTagsError("Можно указать максимум 5 тегов");
-      hasError = true;
-    } else {
-      setTagsError("");
-    }
-
-    if (hasError) {
-      return;
-    }
-
-    const newNote: Note = {
-      id: Date.now().toString(),
-      title: currentTitle,
-      content: currentContent,
+    onSubmit({
+      title: data.title.trim(),
+      content: data.content.trim(),
+      tags: parsedTags,
+      hidden: data.hidden,
       createdAt: new Date(),
-      hidden,
-      tags: currentTags,
-    };
+    })
 
-    onSubmit(newNote);
-
-    setTitle("");
-    setContent("");
-    setTags("");
-    setHidden(false);
-    setTitleError("");
-    setContentError("");
-    setTagsError("");
-  };
+    reset()
+  }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit}>
+    <form className={styles.form} onSubmit={handleSubmit(handleFormSubmit)}>
       <div className={styles.field}>
         <input
           type="text"
-          className={`${styles.input} ${titleError ? styles.inputError : ""}`}
+          className={`${styles.input} ${errors.title ? styles.inputError : ""}`}
           placeholder="Заголовок заметки"
-          value={title}
-          onChange={(e) => {
-            setTitle(e.target.value);
-            if (titleError) setTitleError("");
-          }}
+          {...register("title", {
+            validate: (value) => value.trim().length > 0 || "Заголовок обязателен",
+          })}
         />
-        {titleError && <div className={styles.error}>{titleError}</div>}
+        {errors.title && <div className={styles.error}>{errors.title.message}</div>}
       </div>
 
       <div className={styles.field}>
         <textarea
-          className={`${styles.textarea} ${
-            contentError ? styles.inputError : ""
-          }`}
+          className={`${styles.textarea} ${errors.content ? styles.inputError : ""}`}
           placeholder="Текст заметки"
-          value={content}
-          onChange={(e) => {
-            setContent(e.target.value);
-            if (contentError) setContentError("");
-          }}
+          {...register("content", {
+            validate: (value) => value.trim().length > 0 || "Контент обязателен",
+          })}
         />
-        {contentError && <div className={styles.error}>{contentError}</div>}
+        {errors.content && <div className={styles.error}>{errors.content.message}</div>}
       </div>
 
       <div className={styles.field}>
         <input
           type="text"
-          className={`${styles.input} ${tagsError ? styles.inputError : ""}`}
+          className={`${styles.input} ${errors.tags ? styles.inputError : ""}`}
           placeholder="Теги через запятую (макс. 5)"
-          value={tags}
-          onChange={(e) => {
-            setTags(e.target.value);
-            if (tagsError) setTagsError("");
-          }}
+          {...register("tags", {
+            validate: (value) => {
+              const parsedTags = value
+                .split(",")
+                .map((tag) => tag.trim())
+                .filter((tag) => tag !== "")
+
+              if (parsedTags.length > 5) {
+                return "Можно указать максимум 5 тегов"
+              }
+
+              return true
+            },
+          })}
         />
-        {tagsError && <div className={styles.error}>{tagsError}</div>}
+        {errors.tags && <div className={styles.error}>{errors.tags.message}</div>}
       </div>
 
       <div className={styles.footer}>
         <label className={styles.checkboxLabel}>
-          <input
-            type="checkbox"
-            className={styles.checkbox}
-            checked={hidden}
-            onChange={(e) => setHidden(e.target.checked)}
-          />
+          <input type="checkbox" className={styles.checkbox} {...register("hidden")} />
           Скрытая заметка
         </label>
 
-        <button type="submit" className={styles.submitBtn}>
+        <button type="submit" className={styles.submitBtn} disabled={!isValid}>
           Создать
         </button>
       </div>
     </form>
-  );
+  )
 }

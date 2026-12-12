@@ -1,4 +1,4 @@
-import type { Note, NoteDTO } from "./types";
+import type { Note, NoteDTO } from "./types"
 
 export function mapNoteFromDTO(note: NoteDTO): Note {
   return {
@@ -8,5 +8,5 @@ export function mapNoteFromDTO(note: NoteDTO): Note {
     createdAt: new Date(note.createdAt),
     hidden: note.hidden,
     tags: note.tags,
-  };
+  }
 }

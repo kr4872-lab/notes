@@ -1,4 +1,29 @@
 {
-  "notes": [],
+  "notes": [
+    {
+      "title": "lab1",
+      "content": "learn",
+      "tags": [],
+      "hidden": false,
+      "createdAt": "2026-12-11T23:52:30.993Z",
+      "id": "XUKnnobI9WU"
+    },
+    {
+      "title": "lab2",
+      "content": "learn lab 2",
+      "tags": ["proga", "js", "react"],
+      "hidden": true,
+      "createdAt": "2026-12-11T23:52:57.211Z",
+      "id": "vTuMqAbKOXk"
+    },
+    {
+      "title": "ls",
+      "content": "о",
+      "tags": ["в"],
+      "hidden": false,
+      "createdAt": "2026-12-12T00:02:55.356Z",
+      "id": "19okOmQRJ3Y"
+    }
+  ],
   "$schema": "./node_modules/json-server/schema.json"
 }
